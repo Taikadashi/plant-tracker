@@ -1,0 +1,13 @@
+# Signing key: keep private, never commit
+keystore/
+*.jks
+*.keystore
+*.idsig
+
+# Build output
+build/
+app/build/
+.gradle/
+local.properties
+.idea/
+*.iml
