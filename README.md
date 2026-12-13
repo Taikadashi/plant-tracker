@@ -17,6 +17,13 @@ A small Android app for counting how many *different* plants you eat each week (
 - **Press and hold** a custom plant to remove it.
 - The list is sorted by **recently used** first, then A–Z. It re-sorts when you search, change week, or reopen the app, so rows don't jump while you tap.
 
+### Trends tab 📈
+Tap **Trends** at the bottom to see your progress over time:
+- **Tiles:** this week so far, your weekly average (finished weeks only), your best week, and how many weeks you reached your goal.
+- **Bar chart:** one bar per week, with a dashed line at your goal. Tap or slide across the bars to see any week's total.
+- **Range:** switch between the last 12 weeks, 6 months or 1 year.
+- **Week by week:** every week's total listed underneath, with a ✓ for weeks that reached your goal.
+
 ## Rebuilding
 - **Android Studio:** open this folder and press Run. It uses `settings.gradle`, `build.gradle` and `app/build.gradle`.
 - **Linux command line (no Android Studio):** run `./build.sh` (needs `android-sdk-build-tools`, `android-sdk-platform-23` and `dalvik-exchange` from apt).

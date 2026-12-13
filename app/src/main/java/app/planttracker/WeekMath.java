@@ -50,6 +50,33 @@ final class WeekMath {
         return (int) Math.round(diffMs / (7.0 * 24 * 60 * 60 * 1000));
     }
 
+    /**
+     * Different-plant totals for {@code weeks} consecutive weeks starting at {@code firstWeekStart}.
+     * {@code eaten} maps day keys (yyyy-MM-dd) to the plant ids ticked that day.
+     */
+    static int[] weeklyCounts(java.util.Map<String, Set<Long>> eaten, Calendar firstWeekStart, int weeks) {
+        int[] counts = new int[Math.max(0, weeks)];
+        for (int w = 0; w < counts.length; w++) {
+            Calendar start = dayOfWeek(firstWeekStart, 7 * w);
+            Set<Long> all = new HashSet<Long>();
+            for (int d = 0; d < 7; d++) {
+                Set<Long> s = eaten.get(key(dayOfWeek(start, d)));
+                if (s != null) all.addAll(s);
+            }
+            counts[w] = all.size();
+        }
+        return counts;
+    }
+
+    /** Parses a yyyy-MM-dd key back into a date (noon, local time). */
+    static Calendar parseKey(String key) {
+        String[] p = key.split("-");
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(Integer.parseInt(p[0]), Integer.parseInt(p[1]) - 1, Integer.parseInt(p[2]), 12, 0, 0);
+        return c;
+    }
+
     /** Number of different plants across all the given day-sets. */
     static int distinctCount(Collection<Set<Long>> days) {
         Set<Long> all = new HashSet<Long>();

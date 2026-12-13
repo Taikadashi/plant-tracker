@@ -17,7 +17,7 @@ echo "2/6 Linking resources + manifest"
 sed 's#<manifest #<manifest package="app.planttracker" #' "$SRC/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
 aapt2 link -o "$OUT/base.apk" -I "$ANDROID_JAR" --manifest "$OUT/AndroidManifest.xml" \
     --java "$OUT/gen" --min-sdk-version 23 --target-sdk-version 34 \
-    --version-code 1 --version-name 1.0 "$OUT/res.zip"
+    "$OUT/res.zip"
 
 echo "3/6 Compiling Java"
 javac -nowarn -Xlint:-options -source 8 -target 8 -bootclasspath "$ANDROID_JAR" \

@@ -82,6 +82,12 @@ public class MainActivity extends Activity {
     private EditText search;
     private PlantAdapter adapter;
 
+    // Tabs
+    private View logScreen;
+    private TrendsScreen trendsScreen;
+    private TextView logTab, trendsTab;
+    private boolean showingTrends;
+
     // ------------------------------------------------------------------ lifecycle
 
     @Override
@@ -90,7 +96,7 @@ public class MainActivity extends Activity {
         db = new PlantDb(this);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         getWindow().setStatusBarColor(GREEN_DARK);
-        setContentView(buildUi());
+        setContentView(buildShell());
         goToToday();
     }
 
@@ -101,12 +107,92 @@ public class MainActivity extends Activity {
         if (todayKey != null && !todayKey.equals(WeekMath.key(Calendar.getInstance()))) {
             goToToday();
         }
+        if (showingTrends) trendsScreen.refresh(goal());
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (showingTrends) {
+            showTab(false); // Back from Trends returns to the log, rather than closing the app
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
     protected void onDestroy() {
         db.close();
         super.onDestroy();
+    }
+
+    // ------------------------------------------------------------------ tabs
+
+    /** Two screens stacked in one frame, with a tab bar along the bottom. */
+    private View buildShell() {
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.VERTICAL);
+        shell.setBackgroundColor(BG);
+
+        FrameLayout screens = new FrameLayout(this);
+        logScreen = buildUi();
+        trendsScreen = new TrendsScreen(this, db);
+        trendsScreen.setVisibility(View.GONE);
+        screens.addView(logScreen);
+        screens.addView(trendsScreen);
+        shell.addView(screens, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+
+        View divider = new View(this);
+        divider.setBackgroundColor(TRACK);
+        shell.addView(divider, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)));
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setBackgroundColor(Color.WHITE);
+        bar.setPadding(dp(8), dp(6), dp(8), dp(6));
+        logTab = tabButton("🌱  Log");
+        trendsTab = tabButton("📈  Trends");
+        logTab.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showTab(false); }
+        });
+        trendsTab.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showTab(true); }
+        });
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(44), 1);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(44), 1);
+        lp2.setMargins(dp(8), 0, 0, 0);
+        bar.addView(logTab, lp1);
+        bar.addView(trendsTab, lp2);
+        shell.addView(bar);
+        styleTabs();
+        return shell;
+    }
+
+    private TextView tabButton(String label) {
+        TextView t = text(15, TEXT_SOFT, true);
+        t.setText(label);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    private void showTab(boolean trends) {
+        showingTrends = trends;
+        hideKeyboard();
+        logScreen.setVisibility(trends ? View.GONE : View.VISIBLE);
+        trendsScreen.setVisibility(trends ? View.VISIBLE : View.GONE);
+        if (trends) {
+            trendsScreen.refresh(goal());
+        } else {
+            reloadAll();
+        }
+        styleTabs();
+    }
+
+    private void styleTabs() {
+        logTab.setBackground(showingTrends ? null : rounded(GREEN_LIGHT, dp(22), 0));
+        trendsTab.setBackground(showingTrends ? rounded(GREEN_LIGHT, dp(22), 0) : null);
+        logTab.setTextColor(showingTrends ? TEXT_SOFT : GREEN_DARK);
+        trendsTab.setTextColor(showingTrends ? GREEN_DARK : TEXT_SOFT);
+        logTab.setSelected(!showingTrends);
+        trendsTab.setSelected(showingTrends);
     }
 
     // ------------------------------------------------------------------ building the screen

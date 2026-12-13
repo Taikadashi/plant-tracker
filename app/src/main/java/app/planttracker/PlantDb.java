@@ -127,6 +127,16 @@ final class PlantDb extends SQLiteOpenHelper {
         }
     }
 
+    /** The earliest day anything was ticked (yyyy-MM-dd), or null if nothing yet. */
+    String getFirstDay() {
+        Cursor c = getReadableDatabase().rawQuery("SELECT MIN(day) FROM eaten", null);
+        try {
+            return c.moveToFirst() ? c.getString(0) : null;
+        } finally {
+            c.close();
+        }
+    }
+
     /** All (day -> set of plant ids) entries between two days, inclusive. */
     Map<String, Set<Long>> getEatenBetween(String firstDay, String lastDay) {
         Map<String, Set<Long>> map = new HashMap<String, Set<Long>>();
